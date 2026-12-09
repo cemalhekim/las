@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAS: Lab Automation Systems</title>
+<meta name="claude:search" content="A 12-slide concept presentation for LAS, a modular 3-axis lab automation kit with swappable bed modules and end effectors. Covers the product, software, multi-kit setups with a robot arm, market size, customer tiers, positioning, early letters of intent and open questions. Clean white Swiss-style slides with black type, product renders and one red accent; navigate with arrow keys or buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, precise, engineering-led; a product concept, not a hype pitch.
+   IDEA: a technical datasheet for a lab instrument.
+   PICTURE: the concept render plus line drawings of modules, tools and setups.
+   COLOUR and TYPE: white paper, near-black ink, one laser red (from the render's laser dot). Archivo + IBM Plex.
+   LAYOUT: fixed 1920x1080 stage (frontend-slides), wide margins, a visible rule at the top of each slide. */
+
+/* === THEME VARIABLES === change these to restyle the whole deck */
+:root{
+  --paper:#ffffff; --ink:#111214; --ink2:#55585e; --line:#d7d8da; --panel:#f3f3f1;
+  --red:#e3301b; --stage-bg:#e9e9e7; --slide-bg:#ffffff;
+  --display:'Archivo',sans-serif; --body:'IBM Plex Sans',sans-serif; --mono:'IBM Plex Mono',monospace;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* === FIXED 16:9 STAGE: viewport-base.css (full contents) === */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .deck-controls{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.2s!important}}
+
+/* === SLIDE FRAME === shared chrome: top rule, deck name, page number */
+.slide{font-family:var(--body);color:var(--ink);padding:120px 128px 96px}
+.chrome{position:absolute;left:128px;right:128px;top:56px;display:flex;justify-content:space-between;font:500 20px/1 var(--display);color:var(--ink2);border-bottom:1.5px solid var(--ink);padding-bottom:16px}
+.chrome b{color:var(--ink);font-weight:800}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-0.02em;color:var(--ink)}
+h2{font-size:64px;line-height:1.05;max-width:1400px;text-wrap:balance;margin-top:40px}
+h3{font-size:30px;line-height:1.15;letter-spacing:-0.01em}
+p{font-size:26px;line-height:1.45;color:var(--ink2)}
+.lead{font-size:30px;line-height:1.45;color:var(--ink2);max-width:1200px;margin-top:24px}
+.note{position:absolute;left:128px;bottom:110px;font-size:21px;color:var(--ink2)}
+.note i{font-style:normal;color:var(--red)}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--red);vertical-align:middle;margin-right:12px}
+
+/* === ANIMATION === one calm staggered reveal per slide */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.slide.visible .reveal{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}.d5{transition-delay:.4s}
+
+/* === TITLE SLIDE === */
+.s-title{display:grid;grid-template-columns:860px 1fr;gap:40px;align-items:center}
+.s-title .word{font:800 220px/0.9 var(--display);letter-spacing:-0.05em}
+.s-title .word span{color:var(--red)}
+.s-title .full{font:600 34px/1.2 var(--display);margin-top:20px}
+.s-title .sub{font-size:30px;margin-top:56px;max-width:760px}
+.s-title .meta{margin-top:56px;font-size:22px;color:var(--ink2)}
+.render{position:relative}
+.render img{width:100%;display:block;mix-blend-mode:multiply}
+.cap{font-size:19px;color:var(--ink2);margin-top:8px}
+
+/* === GENERIC GRIDS === */
+.cols{display:grid;gap:56px;margin-top:72px}
+.c3{grid-template-columns:repeat(3,1fr)}
+.big3{margin-top:110px}.big3 h3{font-size:38px}.big3 p{font-size:28px}.big3 .k{font-size:24px}
+.col{border-top:1.5px solid var(--ink);padding-top:28px}
+.col h3{margin-bottom:18px}
+.col .k{font:500 22px/1.3 var(--display);color:var(--ink2);margin-bottom:14px}
+.col.hl{border-top-color:var(--red)}
+
+/* === PRODUCT ANATOMY === */
+.s-anat{display:grid;grid-template-columns:900px 1fr;gap:72px;padding-top:140px}
+.anat{position:relative;width:900px;height:609px;align-self:center;margin-top:-20px}
+.anat img{width:900px;height:609px;mix-blend-mode:multiply}
+.ex{margin-top:22px;font-size:21px;line-height:1.45;color:var(--ink2)}
+.ex b{color:var(--ink);font-weight:600}
+.pin{position:absolute;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;font:800 22px/44px var(--display);text-align:center;transform:translate(-50%,-50%);box-shadow:0 0 0 5px #fff}
+.parts{list-style:none;margin-top:28px}
+.s-anat h2{font-size:54px}
+.parts li{display:grid;grid-template-columns:56px 1fr;padding:11px 0;border-top:1px solid var(--line)}
+.parts li:last-child{border-bottom:1px solid var(--line)}
+.parts .n{font:800 24px/1.2 var(--display)}
+.parts b{font:700 26px/1.25 var(--display);display:block;color:var(--ink)}
+.parts p{font-size:21px;margin-top:2px}
+
+/* === MODULE / TOOL CARDS === */
+.cards{display:grid;gap:28px;margin-top:64px}
+.g6{grid-template-columns:repeat(6,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--panel);padding:32px 28px 30px;display:flex;flex-direction:column}
+.card svg{width:100%;height:210px;margin-bottom:24px}
+.card h3{font-size:28px}
+.card p{font-size:21px;margin-top:10px;line-height:1.4}
+.card.open{background:none;outline:2px dashed var(--ink2);outline-offset:-2px}
+.g4 .card svg{height:260px}
+
+/* === EXAMPLE SETUPS TABLE === */
+table{border-collapse:collapse;width:100%;margin-top:56px;font-size:25px}
+th{font:600 21px/1.3 var(--display);color:var(--ink2);text-align:left;padding:0 24px 16px 0;border-bottom:1.5px solid var(--ink)}
+td{padding:24px 24px 24px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.35}
+td:first-child{font:700 26px/1.3 var(--display)}
+td.us{background:#fbf3f1}
+th.us{color:var(--red)}
+
+/* === SOFTWARE === */
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:64px}
+.sw .col{display:flex;flex-direction:column}
+.sw .col p{font-size:22px}
+.mock{margin-top:28px;flex:1;background:var(--panel);padding:26px;font-size:20px;min-height:330px}
+.prompt{background:#fff;border:1px solid var(--line);padding:18px 20px;line-height:1.45;color:var(--ink)}
+.steps{margin-top:16px;display:grid;gap:8px}
+.steps div{background:#fff;border-left:4px solid var(--ink);padding:10px 14px;color:var(--ink)}
+.blocks{display:grid;gap:12px}
+.blk{background:#fff;border:1.5px solid var(--ink);padding:12px 16px;display:flex;justify-content:space-between;color:var(--ink)}
+.blk em{font-style:normal;color:var(--ink2)}
+.blk.drag{transform:translateX(26px) rotate(-1.5deg);box-shadow:0 10px 24px rgba(0,0,0,.12);border-color:var(--red)}
+pre{font:400 19px/1.6 var(--mono);color:var(--ink);white-space:pre}
+pre .c{color:#8a8d92}
+
+/* === DIAGRAMS === */
+.sysimg{margin:16px auto 0;width:1400px;text-align:center}
+.sysimg img{width:1400px;height:526px;display:block;mix-blend-mode:multiply}
+.diagram{margin-top:48px}
+.diagram svg{width:100%;height:auto;display:block}
+.diagram.short svg{height:400px}
+.sv text{font-family:'Archivo',sans-serif}
+
+/* === CUSTOMER SPECTRUM === */
+.spec{position:relative;margin-top:86px}
+.axis{position:relative;height:2px;background:var(--ink);margin:0 10px}
+.axis:before,.axis:after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-top:2px solid var(--ink);border-left:2px solid var(--ink)}
+.axis:before{left:-2px;transform:rotate(-45deg)}
+.axis:after{right:-2px;transform:rotate(135deg)}
+.ends{display:flex;justify-content:space-between;font:700 24px/1.3 var(--display);margin-bottom:22px}
+.ends span:last-child{text-align:right}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.tier{position:relative;margin-top:56px;padding:40px 40px 36px;border:2px solid var(--ink);min-height:470px}
+.tier:before{content:"";position:absolute;left:50%;top:-58px;height:56px;border-left:2px solid var(--ink)}
+.tier .lvl{font:600 21px/1 var(--display);color:var(--ink2);margin-bottom:16px}
+.tier h3{font-size:38px}
+.tier p{font-size:25px;margin-top:18px}
+.tier .sell{position:absolute;left:40px;right:40px;bottom:34px;font:600 25px/1.3 var(--display);border-top:1px solid currentColor;padding-top:14px}
+.tier.t2{background:var(--panel)}
+.tier.t3{background:var(--ink);color:#fff}
+.tier.t3 h3,.tier.t3 .lvl,.tier.t3 p{color:#fff}
+.tier.t3 p{opacity:.8}
+
+/* === QUESTIONS / PLAN === */
+.qs{display:grid;grid-template-columns:repeat(2,1fr);gap:80px 96px;margin-top:96px}
+.q h3{font-size:40px;margin-bottom:16px}
+.q p{font-size:28px}
+.q .tag{font:600 22px/1 var(--display);color:var(--red);margin-bottom:12px}
+.plan{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:72px;margin-top:96px}
+.plan h3{font-size:36px}
+.big{font:800 120px/1 var(--display);letter-spacing:-0.04em}
+.big small{font-size:36px;letter-spacing:0;font-weight:600;color:var(--ink2);margin-left:10px}
+ul.plain{list-style:none;margin-top:18px}
+ul.plain li{font-size:27px;line-height:1.4;color:var(--ink2);padding:12px 0;border-top:1px solid var(--line)}
+ul.plain li b{color:var(--ink);font-weight:600}
+
+/* === CLOSING === */
+.s-end{display:flex;flex-direction:column;justify-content:center}
+.s-end .word{font:800 200px/0.9 var(--display);letter-spacing:-0.05em}
+.s-end .word span{color:var(--red)}
+.s-end p{font-size:34px;margin-top:40px;max-width:1200px}
+
+
+/* === MARKET === */
+.mk{display:grid;grid-template-columns:760px 1fr;gap:96px;margin-top:64px}
+.fig-num{font:800 128px/1 var(--display);letter-spacing:-0.04em}
+.fig-num small{font:600 30px/1.2 var(--display);letter-spacing:0;color:var(--ink2);display:block;margin-top:10px}
+.bars{margin-top:44px;display:grid;gap:18px}
+.bar{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:20px;font:600 24px/1 var(--display)}
+.bar i{display:block;height:44px;background:var(--ink)}
+.bar i b{display:block;height:100%;color:#fff;font:700 22px/44px var(--display);padding-left:16px;white-space:nowrap}
+.bar.f i{background:none;border:2px solid var(--ink)}
+.bar.f i b{color:var(--ink)}
+.cagr{margin-top:26px;font-size:24px;color:var(--ink2)}
+.cagr b{color:var(--red);font-weight:600}
+ul.pts{list-style:none}
+ul.pts li{padding:18px 0;border-top:1px solid var(--line);font-size:25px;line-height:1.4;color:var(--ink2)}
+ul.pts li:last-child{border-bottom:1px solid var(--line)}
+ul.pts b{color:var(--ink);font-weight:600}
+ul.pts li.warn b{color:var(--red)}
+.src{position:absolute;left:128px;bottom:110px;font-size:19px;color:var(--ink2)}
+/* === LETTERS OF INTENT === */
+.loi{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:72px}
+.lc{border:2px solid var(--ink);padding:44px 44px 40px;position:relative;display:flex;flex-direction:column;align-items:flex-start}
+.lc .org{font:600 22px/1.3 var(--display);color:var(--ink2)}
+.lc h3{font-size:38px;margin-top:14px}
+.lc p{font-size:24px;margin:20px 0 30px}
+.lc .st{display:inline-block;margin-top:auto;font:700 21px/1 var(--display);color:#fff;background:var(--ink);padding:12px 16px}
+.lc .st i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:10px;vertical-align:1px}
+.loi-note{margin-top:48px;font:600 30px/1.35 var(--display);max-width:1400px}
+
+/* === DECK UI (outside the stage) === */
+.deck-controls.idle{opacity:0}
+.deck-controls{display:flex;gap:10px;align-items:center;font:500 15px var(--display);color:var(--ink);background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;padding:6px 8px;transition:opacity .3s}
+.deck-controls button{font:inherit;border:0;background:none;color:inherit;min-width:44px;height:36px;border-radius:999px;cursor:pointer;padding:0 12px}
+.deck-controls button:hover,.deck-controls button:focus-visible{background:var(--panel);outline:none}
+#count{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.progress{position:fixed;left:0;top:0;height:3px;background:var(--red);z-index:1001;transition:width .4s var(--ease)}
+body.editing [contenteditable]{outline:1px dashed rgba(227,48,27,.5);outline-offset:4px}
+#editBtn.on{background:var(--ink);color:#fff}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ===== 1. TITLE ===== -->
+<section class="slide s-title active" aria-label="Title">
+  <div>
+    <div class="word reveal">LAS<span>.</span></div>
+    <div class="full reveal d1">Lab Automation Systems</div>
+    <p class="sub reveal d2">A modular 3-axis experiment room. Swap the bed module and the end effector, and the same kit runs a different experiment.</p>
+    <div class="meta reveal d3">Concept presentation &middot; December 2026 &middot; Berlin</div>
+  </div>
+  <figure class="render reveal d2">
+    <img src="__RENDER__" alt="Concept render of the LAS kit: an aluminium-framed glass enclosure with a 3-axis gantry above a flat bed">
+    <figcaption class="cap">Concept render. Not the final hardware.</figcaption>
+  </figure>
+</section>
+
+<!-- ===== 2. PROBLEM ===== -->
+<section class="slide" aria-label="Problem">
+  <div class="chrome"><b>LAS</b><span>The problem</span></div>
+  <h2 class="reveal">Lab automation today is built for pipetting, or you build it yourself.</h2>
+  <div class="cols c3 big3">
+    <div class="col reveal d1">
+      <div class="k">Commercial robots</div>
+      <h3>Made for liquid handling in biology and pharma</h3>
+      <p style="margin-top:18px">Opentrons Flex starts around $25k. Trilobio and Automata target the same space. Strong products, but the core tool is a pipette.</p>
+    </div>
+    <div class="col reveal d2">
+      <div class="k">Open-source platforms</div>
+      <h3>Flexible and cheap, but you build and maintain them</h3>
+      <p style="margin-top:18px">Jubilee costs about $2k, FINDUS under $400. Assembly, calibration and support stay with the lab.</p>
+    </div>
+    <div class="col hl reveal d3">
+      <div class="k"><span class="dot"></span>The gap</div>
+      <h3>Non-bio labs have no ready, modular option</h3>
+      <p style="margin-top:18px">Materials testing, electrochemistry, quality control and environmental labs need heating, holding, moving, imaging and measuring. Not a pipette.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MARKET ===== -->
+<section class="slide" aria-label="Market">
+  <div class="chrome"><b>LAS</b><span>Market</span></div>
+  <h2 class="reveal">A growing market, led today by clinical and pharma labs.</h2>
+  <div class="mk">
+    <div class="reveal d1">
+      <div class="fig-num">$8.3B<small>Global lab automation market, 2024</small></div>
+      <div class="bars">
+        <div class="bar"><span>2024</span><i style="width:45%"><b>$8.3B</b></i></div>
+        <div class="bar f"><span>2033</span><i style="width:100%"><b>$18.4B forecast</b></i></div>
+      </div>
+      <p class="cagr"><b>9.3% a year</b> expected growth, 2025 to 2033</p>
+    </div>
+    <ul class="pts">
+      <li class="reveal d2"><b>Modular automation</b> is expected to grow significantly.</li>
+      <li class="reveal d2"><b>Discrete processing</b>, handling samples one by one, is the fastest-growing process type. This is how LAS works.</li>
+      <li class="reveal d3"><b>Staff shortage:</b> demand for lab work is growing faster than the number of trained lab staff.</li>
+      <li class="reveal d3"><b>Large players partner with modular platforms:</b> in July 2025 Merck launched an assay workstation powered by Opentrons.</li>
+      <li class="warn reveal d4"><b>Our slice is smaller:</b> clinical chemistry alone is 27.7% of the market. Non-bio labs must be sized bottom-up.</li>
+    </ul>
+  </div>
+  <div class="src reveal d4">Source: Grand View Research, Lab Automation Market Size, Share and Trends Analysis Report (2025 to 2033).</div>
+</section>
+
+<!-- ===== 3. PRODUCT ANATOMY ===== -->
+<section class="slide s-anat" aria-label="The kit">
+  <div class="chrome"><b>LAS</b><span>The kit</span></div>
+  <div class="anat reveal">
+    <img src="__RENDER__" alt="LAS concept render with numbered parts">
+    <!-- pin positions in % of the image -->
+    <div class="pin" style="left:4.4%;top:46%">1</div>
+    <div class="pin" style="left:15.6%;top:22%">2</div>
+    <div class="pin" style="left:36%;top:35%">3</div>
+    <div class="pin" style="left:48%;top:64%">4</div>
+    <div class="pin" style="left:49%;top:89%">5</div>
+  </div>
+  <div>
+    <h2 class="reveal d1" style="margin-top:0">One platform, set up for each experiment.</h2>
+    <ol class="parts">
+      <li class="reveal d2"><span class="n">1</span><div><b>Enclosed frame</b><p>Aluminium profiles and closed panels: a safe, controlled workspace.</p></div></li>
+      <li class="reveal d2"><span class="n">2</span><div><b>3-axis gantry</b><p>Moves the tool head in X, Y and Z over the whole bed.</p></div></li>
+      <li class="reveal d3"><span class="n">3</span><div><b>End effector mount</b><p>Swappable tools do the handling and measuring.</p></div></li>
+      <li class="reveal d3"><span class="n">4</span><div><b>Bed module slot</b><p>Swappable modules set the conditions on the bed.</p></div></li>
+      <li class="reveal d4"><span class="n">5</span><div><b>Controller</b><p>Runs the dashboard, the API and the module drivers.</p></div></li>
+    </ol>
+    <p class="ex reveal d4"><b>Possible bed modules:</b> heater, cooler, shaker, centrifuge, tube rack and storage.<br><b>Possible end effectors:</b> gripper, camera, measuring probe.<br>The final set will follow from research with target labs. Custom modules are built on request and then added to the catalog.</p>
+    <p class="cap reveal d4" style="margin-top:14px">Concept render. Not the final hardware.</p>
+  </div>
+</section>
+
+<!-- ===== 7. SOFTWARE ===== -->
+<section class="slide" aria-label="Software">
+  <div class="chrome"><b>LAS</b><span>Software</span></div>
+  <h2 class="reveal">Three ways to set up the same run.</h2>
+  <div class="sw">
+    <div class="col reveal d1">
+      <h3>Describe it</h3>
+      <p>Write the experiment in plain language. An LLM turns it into steps you check before running.</p>
+      <div class="mock">
+        <div class="prompt">Heat 12 samples to 60 &deg;C, hold 10 minutes, then photograph each tube.</div>
+        <div class="steps"><div>1. Heater: set 60 &deg;C</div><div>2. Gripper: move A1&ndash;C4 to heater</div><div>3. Wait 10 min</div><div>4. Camera: image each position</div></div>
+      </div>
+    </div>
+    <div class="col reveal d2">
+      <h3>Arrange it</h3>
+      <p>Build the protocol in a dashboard by dragging steps into order and setting values.</p>
+      <div class="mock blocks">
+        <div class="blk"><span>Heat</span><em>60 &deg;C</em></div>
+        <div class="blk"><span>Move samples</span><em>A1&ndash;C4</em></div>
+        <div class="blk drag"><span>Wait</span><em>10 min</em></div>
+        <div class="blk"><span>Image</span><em>all</em></div>
+      </div>
+    </div>
+    <div class="col reveal d3">
+      <h3>Code it</h3>
+      <p>Full access through an API for labs that want to script or integrate.</p>
+      <div class="mock"><pre><span class="c"># planned Python API, illustrative</span>
+bed.heater.set(60)
+for pos in rack.positions("A1:C4"):
+    arm.move(pos, bed.heater)
+lab.wait(minutes=10)
+for pos in bed.heater.positions():
+    camera.capture(pos)</pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 8. NEXT STAGE: MULTI-KIT ===== -->
+<section class="slide" aria-label="Multi-step setups">
+  <div class="chrome"><b>LAS</b><span>Next stage</span></div>
+  <h2 class="reveal">Next: several kits linked by a robot arm.</h2>
+  <figure class="sysimg reveal d1"><img src="__SYSTEM__" alt="Concept render: two LAS kits on either side of a robot arm that reaches into one kit through a side opening"><figcaption class="cap">Concept render. Not the final hardware.</figcaption></figure>
+  <div class="cols c3" style="margin-top:20px">
+    <div class="col reveal d2"><h3>Each kit, one step</h3><p style="margin-top:12px">Every kit is set up for one stage of the experiment with its own module and tool.</p></div>
+    <div class="col reveal d3"><h3>The arm connects them</h3><p style="margin-top:12px">Samples move from one kit to the next without anyone handling them.</p></div>
+    <div class="col reveal d4"><h3>One schedule</h3><p style="margin-top:12px">The software plans all steps across kits and runs them autonomously.</p></div>
+  </div>
+</section>
+
+<!-- ===== 9. CUSTOMER SPECTRUM ===== -->
+<section class="slide" aria-label="Customers">
+  <div class="chrome"><b>LAS</b><span>Customers</span></div>
+  <h2 class="reveal">From a blank kit to a full automated lab.</h2>
+  <div class="spec reveal d1">
+    <div class="ends"><span>Frugal research institutes</span><span>High-end research labs<br>(biomedical and pharma)</span></div>
+    <div class="axis"></div>
+    <div class="tiers">
+      <div class="tier t1 reveal d2">
+        <div class="lvl">Entry</div>
+        <h3>Blank 3-axis experiment room</h3>
+        <p>The customizable kit. The lab adds its own tools and writes its own runs.</p>
+        <div class="sell">We sell: the kit</div>
+      </div>
+      <div class="tier t2 reveal d3">
+        <div class="lvl">Standard</div>
+        <h3>Kit with store modules</h3>
+        <p>The kit plus bed modules and end effectors from our catalog.</p>
+        <div class="sell">We sell: kit and modules</div>
+      </div>
+      <div class="tier t3 reveal d4">
+        <div class="lvl">Full system</div>
+        <h3>Custom hardware and orchestrated automation</h3>
+        <p>Custom-designed end effectors and bed modules, multi-kit setups and the automation flow, delivered ready to run.</p>
+        <div class="sell">We sell: a complete system</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 10. CATALOG LOOP ===== -->
+<section class="slide" aria-label="How the catalog grows">
+  <div class="chrome"><b>LAS</b><span>How the catalog grows</span></div>
+  <h2 class="reveal">Every custom request can become a catalog product.</h2>
+  <div class="diagram reveal d1" style="margin-top:110px">
+    <svg class="sv" viewBox="0 0 1660 420" fill="none" stroke="#111214" stroke-width="3">
+      <g font-size="30" font-weight="800" fill="#111214" stroke="none">
+        <text x="40" y="70">A lab needs a</text><text x="40" y="108">module we lack</text>
+        <text x="460" y="70">We design and</text><text x="460" y="108">build it for them</text>
+        <text x="880" y="70">It joins</text><text x="880" y="108">the catalog</text>
+        <text x="1300" y="70">The next lab</text><text x="1300" y="108">buys it ready-made</text>
+      </g>
+      <g font-size="23" fill="#55585e" stroke="none">
+        <text x="40" y="170">Paid as a custom</text><text x="40" y="202">development project</text>
+        <text x="460" y="170">Same mount, same slot,</text><text x="460" y="202">same software interface</text>
+        <text x="880" y="170">Documented and</text><text x="880" y="202">supported by us</text>
+        <text x="1300" y="170">No development cost</text><text x="1300" y="202">for the second buyer</text>
+      </g>
+      <path d="M40 260H1620"/>
+      <g fill="#fff"><circle cx="40" cy="260" r="12"/><circle cx="460" cy="260" r="12"/><circle cx="880" cy="260" r="12"/><circle cx="1300" cy="260" r="12" fill="#e3301b" stroke="#e3301b"/></g>
+      <path d="M1620 260v110H40v-96" stroke="#e3301b" stroke-dasharray="10 9"/>
+      <path d="M28 290l12-18 12 18" stroke="#e3301b"/>
+      <text x="830" y="350" font-size="23" fill="#e3301b" stroke="none" text-anchor="middle">The catalog widens, so more labs find what they need off the shelf</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ===== 11. POSITIONING ===== -->
+<section class="slide" aria-label="Positioning">
+  <div class="chrome"><b>LAS</b><span>Positioning</span></div>
+  <h2 class="reveal">Between bio robots and DIY kits.</h2>
+  <table class="reveal d1">
+    <thead><tr><th style="width:22%"></th><th style="width:26%">Liquid-handling robots</th><th style="width:26%">Open-source platforms</th><th class="us">LAS</th></tr></thead>
+    <tbody>
+      <tr><td>Examples</td><td>Opentrons Flex, Trilobio, Automata</td><td>Jubilee, FINDUS</td><td class="us">LAS kit and modules</td></tr>
+      <tr><td>Main use</td><td>Pipetting in bio and pharma</td><td>Research prototypes, hobby</td><td class="us">Non-bio and mixed lab work</td></tr>
+      <tr><td>Price</td><td>From about $25k</td><td>About $400 to $2k plus build time</td><td class="us">&euro;3k to &euro;15k (working estimate)</td></tr>
+      <tr><td>Ready to use</td><td>Yes</td><td>No, self-built</td><td class="us">Yes</td></tr>
+      <tr><td>Tools beyond a pipette</td><td>Limited</td><td>Possible, built by the user</td><td class="us">Core of the design</td></tr>
+      <tr><td>Support</td><td>Vendor</td><td>Community</td><td class="us">Vendor, plus custom development</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===== LETTERS OF INTENT ===== -->
+<section class="slide" aria-label="Early demand">
+  <div class="chrome"><b>LAS</b><span>Early demand</span></div>
+  <h2 class="reveal">Two research groups have signed letters of intent.</h2>
+  <div class="loi">
+    <div class="lc reveal d1">
+      <div class="org">BAM, Division 6.2</div>
+      <h3>Material and Surface Technologies</h3>
+      <p>Corrosion, surface and laser research on alloys, steels and additively manufactured materials. Also works on material acceleration platforms for electrochemical processes.</p>
+      <div class="st"><i></i>Letter of intent</div>
+    </div>
+    <div class="lc reveal d2">
+      <div class="org">Freie Universität Berlin</div>
+      <h3>McMahon Group: host-parasite evolution and ecology</h3>
+      <p>Studies how hosts and pathogens interact, using insect societies as a model system.</p>
+      <div class="st"><i></i>Letter of intent</div>
+    </div>
+  </div>
+  <p class="loi-note reveal d3">Materials science and biology: two very different fields asking for the same modular kit.</p>
+</section>
+
+<!-- ===== 12. OPEN QUESTIONS ===== -->
+<section class="slide" aria-label="Open questions">
+  <div class="chrome"><b>LAS</b><span>Open questions</span></div>
+  <h2 class="reveal">What we still need to find out.</h2>
+  <div class="qs">
+    <div class="q reveal d1"><div class="tag">Research</div><h3>Which experiments need which modules?</h3><p>Map common experiment types in target labs to the bed modules and end effectors they require.</p></div>
+    <div class="q reveal d2"><div class="tag">Market</div><h3>Which lab type buys first?</h3><p>Materials testing, electrochemistry, quality control or environmental labs. One focus for the first product.</p></div>
+    <div class="q reveal d3"><div class="tag">Business</div><h3>What do labs pay for?</h3><p>Kit price, module pricing, and how much revenue comes from custom work.</p></div>
+    <div class="q reveal d4"><div class="tag">Technology</div><h3>What does the module interface look like?</h3><p>One mechanical, electrical and software standard that both bed modules and end effectors plug into.</p></div>
+  </div>
+</section>
+
+<!-- ===== 14. CLOSING ===== -->
+<section class="slide s-end" aria-label="Closing">
+  <div class="chrome"><b>LAS</b><span>Lab Automation Systems</span></div>
+  <div class="word reveal">LAS<span>.</span></div>
+  <p class="reveal d1">One modular kit for the experiments that pipetting robots do not cover. Now in the validation stage.</p>
+  <p class="reveal d2" style="font-size:28px;margin-top:28px;color:var(--ink)">We are looking for labs to interview and pilot with.</p>
+</section>
+
+</main>
+</div>
+
+<nav class="deck-controls" aria-label="Slide navigation">
+  <button id="prevBtn" aria-label="Previous slide">Prev</button>
+  <span id="count">1 / 12</span>
+  <button id="nextBtn" aria-label="Next slide">Next</button>
+  <button id="editBtn" title="Edit text (E)">Edit</button>
+</nav>
+
+<script>
+/* === SLIDE PRESENTATION CONTROLLER === keyboard, wheel, touch, buttons, stage scaling */
+{
+class SlidePresentation{
+  constructor(){
+    this.slides=[...document.querySelectorAll('.slide')];
+    this.stage=document.getElementById('deckStage');
+    this.count=document.getElementById('count');
+    this.bar=document.getElementById('progress');
+    this.i=0;
+    this.scale();addEventListener('resize',()=>this.scale());
+    this.bind();
+    const h=parseInt(location.hash.replace('#s',''),10);
+    this.show(Number.isFinite(h)?h-1:0);
+  }
+  scale(){
+    const f=Math.min(innerWidth/1920,innerHeight/1080);
+    this.stage.style.transform=`translate(${(innerWidth-1920*f)/2}px,${(innerHeight-1080*f)/2}px) scale(${f})`;
+  }
+  show(n){
+    this.i=Math.max(0,Math.min(n,this.slides.length-1));
+    this.slides.forEach((s,k)=>{s.classList.toggle('active',k===this.i);s.classList.toggle('visible',k===this.i)});
+    this.count.textContent=`${this.i+1} / ${this.slides.length}`;
+    this.bar.style.width=`${(this.i+1)/this.slides.length*100}%`;
+    try{history.replaceState(null,'','#s'+(this.i+1))}catch(e){}
+  }
+  bind(){
+    document.getElementById('prevBtn').addEventListener('click',()=>this.show(this.i-1));
+    document.getElementById('nextBtn').addEventListener('click',()=>this.show(this.i+1));
+    addEventListener('keydown',e=>{
+      if(document.body.classList.contains('editing')&&e.target.isContentEditable)return;
+      if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();this.show(this.i+1)}
+      else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.show(this.i-1)}
+      else if(e.key==='Home')this.show(0);
+      else if(e.key==='End')this.show(this.slides.length-1);
+      else if(e.key==='e'||e.key==='E')editor.toggle();
+    });
+    let lock=false;
+    addEventListener('wheel',e=>{if(lock||Math.abs(e.deltaY)<20)return;lock=true;this.show(this.i+(e.deltaY>0?1:-1));setTimeout(()=>lock=false,700)},{passive:true});
+    let x0=null;
+    addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+    addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)this.show(this.i+(dx<0?1:-1));x0=null});
+  }
+}
+
+/* === INLINE EDITING === press E or the Edit button; edits are kept in this browser only */
+const KEY='las-deck-edits-v1';
+const editables=[...document.querySelectorAll('.slide h1,.slide h2,.slide h3,.slide p,.slide li,.slide td,.slide .k,.slide .full,.slide .meta,.slide .sell')];
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');editables.forEach((el,k)=>{if(saved[k]!=null)el.innerHTML=saved[k]})}catch(e){}
+const editor={
+  on:false,
+  toggle(){
+    this.on=!this.on;
+    document.body.classList.toggle('editing',this.on);
+    document.getElementById('editBtn').classList.toggle('on',this.on);
+    editables.forEach(el=>{if(this.on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')});
+    if(!this.on)this.save();
+  },
+  save(){try{const o={};editables.forEach((el,k)=>o[k]=el.innerHTML);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+};
+document.getElementById('editBtn').addEventListener('click',()=>editor.toggle());
+addEventListener('input',()=>editor.save());
+
+new SlidePresentation();
+
+/* === CONTROLS AUTO-HIDE === fade the nav pill after 2.5 s without mouse movement */
+const nav=document.querySelector('.deck-controls');let idleT;
+const wake=()=>{nav.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{if(!editor.on)nav.classList.add('idle')},2500)};
+addEventListener('mousemove',wake);addEventListener('keydown',wake);wake();
+}
+</script>
+</body>
+</html>
