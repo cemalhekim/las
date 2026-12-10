@@ -1,0 +1,11 @@
+{
+  "name": "las-renders",
+  "private": true,
+  "description": "three.js scene for the LAS product renders",
+  "scripts": {
+    "serve": "python3 -m http.server 8765"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}
